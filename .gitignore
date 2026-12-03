@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules
+dist
+.DS_Store
+*.local
+
+# Agent configs, skills & design docs (keep repository source-code only)
+.agents/
+skill-for-coding/
+DESIGN.md

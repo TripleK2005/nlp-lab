@@ -1,0 +1,526 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* ==========================================================================
+   BASE TOKENS — PHASE 1 (N-gram: Academic Navy & Gold — DESIGN.md default)
+   ========================================================================== */
+:root,
+[data-phase="ngram"] {
+  --canvas: #F4EDE0;
+  --shell: #FFF9EE;
+  --paper: #FFFDF7;
+  --surface: #FFFFFF;
+  --input-bg: #FAF3E6;
+  --zebra: #FCF9F2;
+
+  --navy: #0D1B4E;
+  --deep-navy: #000525;
+  --ink: #111827;
+  --text: #1E1B14;
+  --text-muted: #45464F;
+  --text-quiet: #767680;
+
+  --accent: #FDB712;
+  --accent-hover: #E2A20A;
+  --accent-ring: rgba(253, 183, 18, 0.42);
+  --accent-tint: rgba(253, 183, 18, 0.16);
+  --navy-tint-rgb: 13, 27, 78;
+
+  --border-subtle: #E9E2D5;
+  --border-input: #C6C5D0;
+
+  --success: #16A34A;
+  --success-surface: #DCFCE7;
+  --danger: #BA1A1A;
+  --error-surface: #FFDAD6;
+  --info: #0284C7;
+  --info-surface: #E0F2FE;
+  --warning-cream: #FFDEA8;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 2px 2px 0 #000525;
+  --shadow-md: 4px 4px 0 #000525;
+  --shadow-lg: 6px 6px 0 #000525;
+  --shadow-dark: 5px 5px 0 #111827;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   PHASE 2 — Longest Matching (Deep Botanical Forest & Chartreuse Amber)
+   ========================================================================== */
+[data-phase="longest-matching"] {
+  --canvas: #EAF0E6;
+  --shell: #F5F9F2;
+  --paper: #FBFDF9;
+  --input-bg: #EFF5EA;
+  --zebra: #F3F8EF;
+
+  --navy: #123D2B;
+  --deep-navy: #072116;
+  --ink: #0F261C;
+
+  --accent: #C7E835;
+  --accent-hover: #B1D41F;
+  --accent-ring: rgba(199, 232, 53, 0.48);
+  --accent-tint: rgba(199, 232, 53, 0.18);
+  --navy-tint-rgb: 18, 61, 43;
+
+  --border-subtle: #D8E3D2;
+  --border-input: #B7C7B2;
+  --warning-cream: #E6F5B8;
+
+  --shadow-sm: 2px 2px 0 #072116;
+  --shadow-md: 4px 4px 0 #072116;
+  --shadow-lg: 6px 6px 0 #072116;
+  --shadow-dark: 5px 5px 0 #0F261C;
+}
+
+/* ==========================================================================
+   PHASE 3 — HMM Bigram (Academic Burgundy Crimson & Warm Apricot)
+   ========================================================================== */
+[data-phase="hmm-bigram"] {
+  --canvas: #F4EAE7;
+  --shell: #FDF5F3;
+  --paper: #FFFBF9;
+  --input-bg: #F8ECE8;
+  --zebra: #FCF4F2;
+
+  --navy: #5E1426;
+  --deep-navy: #2D0610;
+  --ink: #291117;
+
+  --accent: #FFAD42;
+  --accent-hover: #EB9628;
+  --accent-ring: rgba(255, 173, 66, 0.45);
+  --accent-tint: rgba(255, 173, 66, 0.18);
+  --navy-tint-rgb: 94, 20, 38;
+
+  --border-subtle: #E7D5D0;
+  --border-input: #CEB8B2;
+  --warning-cream: #FFE2BC;
+
+  --shadow-sm: 2px 2px 0 #2D0610;
+  --shadow-md: 4px 4px 0 #2D0610;
+  --shadow-lg: 6px 6px 0 #2D0610;
+  --shadow-dark: 5px 5px 0 #291117;
+}
+
+/* ==========================================================================
+   PHASE 4 — CYK Parsing (Deep Petroleum Teal & Warm Terracotta Sand)
+   ========================================================================== */
+[data-phase="cyk"] {
+  --canvas: #E8F0F2;
+  --shell: #F3F9FA;
+  --paper: #FAFEFF;
+  --input-bg: #ECF4F6;
+  --zebra: #F2F8F9;
+
+  --navy: #0D3B4C;
+  --deep-navy: #041D26;
+  --ink: #0D222B;
+
+  --accent: #F4A261;
+  --accent-hover: #E38B44;
+  --accent-ring: rgba(244, 162, 97, 0.45);
+  --accent-tint: rgba(244, 162, 97, 0.2);
+  --navy-tint-rgb: 13, 59, 76;
+
+  --border-subtle: #D2E1E6;
+  --border-input: #B2C7CE;
+  --warning-cream: #FDE2C8;
+
+  --shadow-sm: 2px 2px 0 #041D26;
+  --shadow-md: 4px 4px 0 #041D26;
+  --shadow-lg: 6px 6px 0 #041D26;
+  --shadow-dark: 5px 5px 0 #0D222B;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--navy);
+  }
+}
+
+.font-stamp {
+  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Material Symbols Outlined */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Neo-Brutalist Surfaces */
+.nb-card {
+  background-color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.nb-card-strong {
+  background-color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.nb-card-surface {
+  background-color: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Interactive Buttons */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-spring),
+    box-shadow 150ms var(--ease-spring),
+    background-color 150ms var(--ease-spring),
+    border-color 150ms var(--ease-spring);
+}
+
+.nb-btn:focus-visible,
+.nb-input:focus-visible,
+.nb-focus:focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.nb-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nb-btn-primary {
+  background-color: var(--accent);
+  color: var(--navy);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.nb-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.nb-btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.nb-btn-secondary {
+  background-color: var(--surface);
+  color: var(--navy);
+  border: 2px solid var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.nb-btn-secondary:hover:not(:disabled) {
+  background-color: var(--shell);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--deep-navy);
+}
+
+.nb-btn-secondary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--deep-navy);
+}
+
+.nb-btn-dark {
+  background-color: var(--navy);
+  color: var(--surface);
+  border: 2px solid var(--deep-navy);
+  box-shadow: 3px 3px 0 var(--deep-navy);
+}
+
+.nb-btn-dark:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--deep-navy);
+}
+
+.nb-btn-dark:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--deep-navy);
+}
+
+/* Inputs */
+.nb-input {
+  width: 100%;
+  background-color: var(--input-bg);
+  color: var(--text);
+  border: 2px solid var(--border-input);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  transition: border-color 150ms var(--ease-spring),
+    box-shadow 150ms var(--ease-spring),
+    background-color 150ms var(--ease-spring);
+}
+
+.nb-input::placeholder {
+  color: var(--text-quiet);
+}
+
+.nb-input:focus {
+  outline: none;
+  background-color: var(--surface);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+/* Sidebar nav item */
+.nb-nav-item {
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: transform 160ms var(--ease-spring),
+    box-shadow 160ms var(--ease-spring),
+    background-color 160ms var(--ease-spring);
+}
+
+.nb-nav-item:hover:not(.nb-nav-item-active) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--deep-navy);
+  background-color: var(--surface);
+}
+
+.nb-nav-item-active {
+  background-color: var(--navy);
+  color: var(--surface);
+  border-color: var(--deep-navy);
+  transform: translateX(4px);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+/* Tape sticker decoration for Hero */
+.nb-tape {
+  background-color: var(--accent);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-1deg);
+}
+
+/* Accessible Tabs (Modern Web Guidance: physical border indicator via ::after, forced-colors safe) */
+.nb-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  scroll-snap-type: inline proximity;
+}
+
+.nb-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--ink);
+  background-color: var(--surface);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-spring),
+    color 150ms var(--ease-spring),
+    border-color 150ms var(--ease-spring);
+}
+
+.nb-tab:hover:not([aria-selected="true"]) {
+  background-color: var(--shell);
+}
+
+.nb-tab[aria-selected="true"] {
+  background-color: var(--navy);
+  color: var(--surface);
+  border-color: var(--deep-navy);
+}
+
+.nb-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 3px 8px;
+  border-block-end: 3px solid var(--accent);
+  border-radius: 2px;
+}
+
+/* Native <details> / <summary> Accessible Accordion */
+.nb-accordion details {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: clip;
+}
+
+.nb-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--navy);
+  user-select: none;
+  transition: background-color 150ms var(--ease-spring);
+}
+
+.nb-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.nb-accordion summary:hover {
+  background-color: var(--shell);
+}
+
+.nb-accordion summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.nb-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.nb-accordion details[open] > summary .nb-accordion-chevron {
+  transform: rotate(0deg);
+}
+
+.nb-accordion details[open] > summary {
+  border-bottom: 2px solid var(--border-subtle);
+  background-color: var(--shell);
+}
+
+.nb-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.nb-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nb-accordion-chevron {
+    transition: transform 200ms var(--ease-spring);
+  }
+
+  .nb-accordion details::details-content {
+    transition: block-size 260ms var(--ease-spring),
+      content-visibility 260ms var(--ease-spring) allow-discrete;
+  }
+}
+
+/* KaTeX readable sizing */
+.katex-display {
+  margin: 0.4em 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-input);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .nb-btn:hover,
+  .nb-btn:active,
+  .nb-nav-item:hover,
+  .nb-nav-item-active,
+  .nb-tape {
+    transform: none !important;
+  }
+}
