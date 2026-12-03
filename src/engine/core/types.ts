@@ -1,4 +1,9 @@
-export type ModuleId = 'ngram' | 'longest-matching' | 'hmm-bigram' | 'cyk';
+export type ModuleId =
+  | 'ngram'
+  | 'longest-matching'
+  | 'hmm-bigram'
+  | 'cyk'
+  | 'formal-grammar';
 
 export type ModuleStatus = 'active' | 'coming_soon';
 

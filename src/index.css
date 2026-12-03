@@ -141,6 +141,36 @@
   --shadow-dark: 5px 5px 0 #0D222B;
 }
 
+/* ==========================================================================
+   PHASE 5 — Formal Grammar & Chomsky (Warm Espresso & Academic Ochre)
+   ========================================================================== */
+[data-phase="formal-grammar"] {
+  --canvas: #F5EFEA;
+  --shell: #FCF8F4;
+  --paper: #FFFDFB;
+  --input-bg: #F6EEE6;
+  --zebra: #FAF4EE;
+
+  --navy: #3B2314;
+  --deep-navy: #1E0F06;
+  --ink: #24160D;
+
+  --accent: #E09F3E;
+  --accent-hover: #C98827;
+  --accent-ring: rgba(224, 159, 62, 0.45);
+  --accent-tint: rgba(224, 159, 62, 0.2);
+  --navy-tint-rgb: 59, 35, 20;
+
+  --border-subtle: #E6D9CC;
+  --border-input: #CBB9A8;
+  --warning-cream: #FDE5BA;
+
+  --shadow-sm: 2px 2px 0 #1E0F06;
+  --shadow-md: 4px 4px 0 #1E0F06;
+  --shadow-lg: 6px 6px 0 #1E0F06;
+  --shadow-dark: 5px 5px 0 #24160D;
+}
+
 @layer base {
   html {
     background-color: var(--canvas);

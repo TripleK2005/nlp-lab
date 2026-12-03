@@ -3,6 +3,7 @@ import { Icon } from './components/shared/Icon';
 import { ALGORITHM_MODULES, getModuleMeta } from './engine/core/registry';
 import type { ModuleId } from './engine/core/types';
 import { CykPage } from './modules/cyk/CykPage';
+import { FormalGrammarPage } from './modules/formal-grammar/FormalGrammarPage';
 import { HmmBigramPage } from './modules/hmm-bigram/HmmBigramPage';
 import { LongestMatchingPage } from './modules/longest-matching/LongestMatchingPage';
 import { NgramPage } from './modules/ngram/NgramPage';
@@ -91,7 +92,7 @@ export function App() {
         <nav className="flex-1 overflow-y-auto p-4 space-y-5">
           <div className="space-y-2.5">
             <div className="font-stamp text-[11px] font-bold uppercase tracking-[0.06em] px-1 text-[var(--text-muted)]">
-              Các mô-đun mô phỏng (4 Phase)
+              Các mô-đun mô phỏng (5 Phase)
             </div>
 
             <ul className="space-y-2.5">
@@ -265,6 +266,7 @@ export function App() {
           {activeModuleId === 'longest-matching' && <LongestMatchingPage />}
           {activeModuleId === 'hmm-bigram' && <HmmBigramPage />}
           {activeModuleId === 'cyk' && <CykPage />}
+          {activeModuleId === 'formal-grammar' && <FormalGrammarPage />}
         </main>
       </div>
     </div>

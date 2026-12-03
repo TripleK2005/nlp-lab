@@ -77,6 +77,25 @@ export const ALGORITHM_MODULES: readonly AlgorithmModuleMeta[] = [
       canvas: '#E8F0F2',
     },
   },
+  {
+    id: 'formal-grammar',
+    phase: 5,
+    code: 'PHASE 05 • NGÔN NGỮ HÌNH THỨC',
+    chapter: 'Nền tảng: Văn phạm & Chomsky',
+    name: 'Văn phạm & Ngôn ngữ hình thức',
+    shortName: 'Văn phạm L(G) & Chomsky',
+    subtitle: 'Tìm ngôn ngữ sinh L(G), dẫn xuất D và xây dựng văn phạm CFG',
+    description:
+      'Phân tích văn phạm G = <Σ, Δ, I, R>, phân loại Chomsky (0–3), tìm L(G), mô phỏng dẫn xuất từng bước và luyện tập xây dựng văn phạm từ L.',
+    icon: 'schema',
+    status: 'active',
+    theme: {
+      label: 'Espresso & Ochre',
+      primary: '#3B2314',
+      accent: '#E09F3E',
+      canvas: '#F5EFEA',
+    },
+  },
 ] as const;
 
 export function getModuleMeta(id: ModuleId): AlgorithmModuleMeta {
