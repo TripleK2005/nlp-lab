@@ -110,6 +110,18 @@ export function CykPage() {
     );
   }, [activeStep, selectedSplitK]);
 
+  const activeSplits = activeStep?.detail.splits ?? [];
+  const activeSplitPos = activeSplit
+    ? activeSplits.findIndex((sp) => sp.k === activeSplit.k)
+    : -1;
+
+  const handleCycleSplit = (delta: number) => {
+    if (activeSplits.length <= 1) return;
+    const baseIdx = activeSplitPos >= 0 ? activeSplitPos : 0;
+    const nextIdx = (baseIdx + delta + activeSplits.length) % activeSplits.length;
+    setSelectedSplitK(activeSplits[nextIdx].k);
+  };
+
   // Group steps by substring length for essay views
   const stepsByLength = useMemo(() => {
     const groups: { length: number; items: typeof result.steps }[] = [];
@@ -430,142 +442,91 @@ export function CykPage() {
             }}
           />
 
-          {/* Interactive CYK Bottom-Up Triangle Table */}
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-              <span className="text-[var(--text-muted)]">
-                Nhấn trực tiếp vào bất kỳ ô T[i, j] nào để xem cách tính chi tiết của ô đó.
-              </span>
+          {/* Interactive Upper-Triangular CYK Matrix (same orientation as Exam Matrix) */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded border-2 bg-[var(--accent)] border-[var(--ink)] inline-block" />
-                  <span className="text-[var(--text-muted)]">Ô đang xét T[i, j]</span>
+                  <span className="text-[var(--text-muted)]">
+                    Ô đang xét ({activeStep.detail.i - 1}, {activeStep.detail.j})
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded border-2 bg-[var(--info-surface)] border-[var(--info)] inline-block" />
-                  <span className="text-[var(--text-muted)]">2 ô con ghép (T[i,k], T[k+1,j])</span>
+                  <span className="text-[var(--text-muted)]">2 ô con ghép (→ và ↑)</span>
                 </span>
               </div>
+
+              {activeSplits.length > 1 && activeSplit && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="font-stamp text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 inline-flex items-center gap-1.5"
+                    style={{
+                      backgroundColor:
+                        activeSplit.matchedRules.length > 0
+                          ? 'var(--success-surface)'
+                          : 'var(--paper)',
+                      borderColor:
+                        activeSplit.matchedRules.length > 0
+                          ? 'var(--success)'
+                          : 'var(--ink)',
+                      color: 'var(--navy)',
+                    }}
+                  >
+                    <span>
+                      Điểm cắt k = {activeSplit.k} ({activeSplitPos + 1}/{activeSplits.length})
+                    </span>
+                    <span>•</span>
+                    <span
+                      style={{
+                        color:
+                          activeSplit.matchedRules.length > 0
+                            ? 'var(--success)'
+                            : 'var(--text-muted)',
+                      }}
+                    >
+                      {activeSplit.matchedRules.length > 0
+                        ? `Khớp ${activeSplit.matchedRules.map((r) => r.lhs).join(', ')}`
+                        : 'Không khớp'}
+                    </span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCycleSplit(-1)}
+                    className="nb-btn nb-btn-secondary !min-h-[38px] !px-2.5 !text-xs"
+                    title="Xem trường hợp cắt k trước"
+                    aria-label="Xem trường hợp cắt k trước"
+                  >
+                    <Icon name="chevron_left" size={18} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCycleSplit(1)}
+                    className="nb-btn nb-btn-dark !min-h-[38px] !px-3 !text-xs"
+                    title="Xem tiếp trường hợp cắt k khác trên bảng"
+                  >
+                    <span>Xem trường hợp tiếp (k)</span>
+                    <Icon name="chevron_right" size={18} className="text-[var(--accent)]" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border-2 border-[var(--ink)] bg-[var(--surface)] p-3">
-              <table className="w-full border-collapse min-w-[460px]">
-                <tbody>
-                  {/* Rows from top length = n down to bottom length = 1 */}
-                  {Array.from({ length: n }, (_, rowOffset) => {
-                    const len = n - rowOffset;
-                    return (
-                      <tr key={len}>
-                        <th
-                          scope="row"
-                          className="pr-3 py-1.5 font-stamp text-[11px] font-bold uppercase text-[var(--text-muted)] whitespace-nowrap text-right w-20"
-                        >
-                          Dài l = {len}
-                        </th>
-                        {Array.from({ length: n }, (_, colIdx) => {
-                          const i = colIdx + 1;
-                          const j = i + len - 1;
-                          if (j > n) {
-                            return <td key={colIdx} className="p-1" />;
-                          }
-
-                          const key = cellKey(i, j);
-                          const cell = result.table[key];
-                          const stepIdx = cellToStepIndex.get(key) ?? 0;
-                          const isVisible = showFullTable || stepIdx <= safeIdx;
-                          const isActive =
-                            activeStep.detail.i === i && activeStep.detail.j === j;
-                          const isLeftChild =
-                            activeSplit &&
-                            activeSplit.leftRange[0] === i &&
-                            activeSplit.leftRange[1] === j;
-                          const isRightChild =
-                            activeSplit &&
-                            activeSplit.rightRange[0] === i &&
-                            activeSplit.rightRange[1] === j;
-                          const isTopCell = len === n && i === 1;
-
-                          let bg = 'var(--paper)';
-                          let border = 'var(--border-input)';
-                          let textColor = 'var(--navy)';
-
-                          if (isActive) {
-                            bg = 'var(--accent)';
-                            border = 'var(--ink)';
-                          } else if (isLeftChild || isRightChild) {
-                            bg = 'var(--info-surface)';
-                            border = 'var(--info)';
-                          } else if (isTopCell && isVisible) {
-                            bg = result.accepted ? 'var(--success-surface)' : 'var(--error-surface)';
-                            border = result.accepted ? 'var(--success)' : 'var(--danger)';
-                            textColor = result.accepted ? 'var(--success)' : 'var(--danger)';
-                          } else if (isVisible && cell && cell.symbols.length > 0) {
-                            bg = 'var(--shell)';
-                            border = 'var(--ink)';
-                          }
-
-                          return (
-                            <td key={colIdx} className="p-1 align-middle">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setIsPlaying(false);
-                                  setCurrentStep(stepIdx);
-                                }}
-                                className="nb-focus w-full min-h-[54px] px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all flex flex-col items-center justify-center gap-0.5"
-                                style={{
-                                  backgroundColor: isVisible ? bg : 'var(--surface)',
-                                  borderColor: isVisible ? border : 'var(--border-subtle)',
-                                  boxShadow: isActive ? '2px 2px 0 var(--deep-navy)' : 'none',
-                                }}
-                                title={`T[${i}, ${j}]`}
-                              >
-                                <span className="font-stamp text-[10px] font-bold text-[var(--text-muted)]">
-                                  T[{i},{j}]
-                                </span>
-                                <span
-                                  className="font-stamp text-xs sm:text-sm font-black"
-                                  style={{
-                                    color: !isVisible
-                                      ? 'var(--text-quiet)'
-                                      : cell && cell.symbols.length > 0
-                                        ? textColor
-                                        : 'var(--text-quiet)',
-                                  }}
-                                >
-                                  {!isVisible
-                                    ? '…'
-                                    : cell && cell.symbols.length > 0
-                                      ? `{${cell.symbols.join(', ')}}`
-                                      : '∅'}
-                                </span>
-                              </button>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-
-                  {/* Input Tokens Footer Row */}
-                  <tr>
-                    <th className="pr-3 pt-2 font-stamp text-[11px] font-bold uppercase text-[var(--navy)] text-right">
-                      Đầu vào
-                    </th>
-                    {result.displayTokens.map((tok, idx) => (
-                      <td key={`${tok}-${idx}`} className="p-1 pt-2">
-                        <div className="py-2 px-2 rounded-lg border-2 border-[var(--deep-navy)] bg-[var(--navy)] text-center">
-                          <div className="font-stamp text-[10px] font-bold text-[var(--accent)]">
-                            w{idx + 1}
-                          </div>
-                          <div className="font-stamp text-sm font-extrabold text-white">{tok}</div>
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <CykExamMatrix
+              result={result}
+              showFullTable={showFullTable}
+              visibleUpToStep={safeIdx}
+              cellToStepIndex={cellToStepIndex}
+              activeCell={{ row: activeStep.detail.i - 1, col: activeStep.detail.j }}
+              activeSplit={activeSplit}
+              onSelectCellStep={(stepIdx) => {
+                setIsPlaying(false);
+                setCurrentStep(stepIdx);
+              }}
+            />
           </div>
 
           {/* Active Cell Split Inspector */}

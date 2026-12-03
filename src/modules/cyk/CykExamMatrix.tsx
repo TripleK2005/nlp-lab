@@ -19,16 +19,38 @@ interface DerivedArrowPair {
 
 interface CykExamMatrixProps {
   result: CykResult;
+  /** Optional controlled step-player props (used in #cyk-trace) */
+  showFullTable?: boolean;
+  visibleUpToStep?: number;
+  cellToStepIndex?: Map<string, number>;
+  activeCell?: { row: number; col: number } | null;
+  activeSplit?: { leftRange: [number, number]; rightRange: [number, number] } | null;
+  onSelectCellStep?: (stepIdx: number) => void;
 }
 
 /**
  * Exam-standard Upper-Triangular CYK Matrix (rows 0..n-1, columns 1..n with word headers)
  * with pixel-aligned horizontal (→) and vertical (↑) derivation arrows matching Slide Bài 5.
  */
-export function CykExamMatrix({ result }: CykExamMatrixProps) {
+export function CykExamMatrix({
+  result,
+  showFullTable = true,
+  visibleUpToStep = Number.MAX_SAFE_INTEGER,
+  cellToStepIndex,
+  activeCell,
+  activeSplit,
+  onSelectCellStep,
+}: CykExamMatrixProps) {
   const n = result.displayTokens.length;
-  const [arrowMode, setArrowMode] = useState<ArrowMode>(result.accepted ? 'parse-tree' : 'len2');
-  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
+  const isControlled = activeCell !== undefined;
+  const [arrowMode, setArrowMode] = useState<ArrowMode>(
+    isControlled ? 'selected' : result.accepted ? 'parse-tree' : 'len2'
+  );
+  const [internalSelectedCell, setInternalSelectedCell] = useState<{
+    row: number;
+    col: number;
+  } | null>(null);
+  const selectedCell = isControlled ? activeCell : internalSelectedCell;
   const uid = useId();
   const arrowId = `${uid}-cyk-arrow`;
   const arrowActiveId = `${uid}-cyk-arrow-active`;
@@ -101,6 +123,24 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
 
   const selectedCellArrows = useMemo<DerivedArrowPair[]>(() => {
     if (!selectedCell) return [];
+
+    // In controlled trace mode, always show arrows for the user-selected split k
+    if (isControlled && activeSplit) {
+      return [
+        {
+          targetRow: selectedCell.row,
+          targetCol: selectedCell.col,
+          leftRow: activeSplit.leftRange[0] - 1,
+          leftCol: activeSplit.leftRange[1],
+          rightRow: activeSplit.rightRange[0] - 1,
+          rightCol: activeSplit.rightRange[1],
+          lhs: '',
+          leftSymbol: '',
+          rightSymbol: '',
+        },
+      ];
+    }
+
     const bp = selectedBackpointers.find((b) => b.kind === 'binary' && b.splitK !== undefined);
     if (!bp || bp.splitK === undefined) return [];
     const k = bp.splitK;
@@ -117,7 +157,7 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
         rightSymbol: bp.rightSymbol ?? '',
       },
     ];
-  }, [selectedCell, selectedBackpointers]);
+  }, [isControlled, activeSplit, selectedCell, selectedBackpointers]);
 
   const displayedArrows = useMemo<DerivedArrowPair[]>(() => {
     if (arrowMode === 'none') return [];
@@ -129,6 +169,11 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
 
   const highlightedSourceKeys = useMemo(() => {
     const set = new Set<string>();
+    if (isControlled && activeSplit) {
+      set.add(`${activeSplit.leftRange[0] - 1},${activeSplit.leftRange[1]}`);
+      set.add(`${activeSplit.rightRange[0] - 1},${activeSplit.rightRange[1]}`);
+      return set;
+    }
     if (selectedCell && selectedCellArrows.length > 0) {
       for (const ar of selectedCellArrows) {
         set.add(`${ar.leftRow},${ar.leftCol}`);
@@ -136,7 +181,7 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
       }
     }
     return set;
-  }, [selectedCell, selectedCellArrows]);
+  }, [isControlled, activeSplit, selectedCell, selectedCellArrows]);
 
   if (n === 0) return null;
 
@@ -164,36 +209,38 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
           mũi tên truy vết).
         </p>
 
-        <div className="inline-flex shrink-0 flex-nowrap rounded-lg border-2 border-[var(--ink)] overflow-hidden bg-[var(--surface)] self-start md:self-auto">
-          {(
-            [
-              { id: 'parse-tree', label: 'Cây cú pháp' },
-              { id: 'len2', label: 'Độ dài 2 (như slide)' },
-              { id: 'none', label: 'Ẩn mũi tên' },
-            ] as { id: ArrowMode; label: string }[]
-          ).map((mode, mIdx) => {
-            const isActive = arrowMode === mode.id && !selectedCell;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => {
-                  setSelectedCell(null);
-                  setArrowMode(mode.id);
-                }}
-                className={`min-h-[36px] px-2.5 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                  mIdx > 0 ? 'border-l-2 border-[var(--ink)]' : ''
-                }`}
-                style={{
-                  backgroundColor: isActive ? 'var(--navy)' : 'var(--surface)',
-                  color: isActive ? '#FFFFFF' : 'var(--navy)',
-                }}
-              >
-                {mode.label}
-              </button>
-            );
-          })}
-        </div>
+        {!isControlled && (
+          <div className="inline-flex shrink-0 flex-nowrap rounded-lg border-2 border-[var(--ink)] overflow-hidden bg-[var(--surface)] self-start md:self-auto">
+            {(
+              [
+                { id: 'parse-tree', label: 'Cây cú pháp' },
+                { id: 'len2', label: 'Độ dài 2 (như slide)' },
+                { id: 'none', label: 'Ẩn mũi tên' },
+              ] as { id: ArrowMode; label: string }[]
+            ).map((mode, mIdx) => {
+              const isActive = arrowMode === mode.id && !selectedCell;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => {
+                    setInternalSelectedCell(null);
+                    setArrowMode(mode.id);
+                  }}
+                  className={`min-h-[36px] px-2.5 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                    mIdx > 0 ? 'border-l-2 border-[var(--ink)]' : ''
+                  }`}
+                  style={{
+                    backgroundColor: isActive ? 'var(--navy)' : 'var(--surface)',
+                    color: isActive ? '#FFFFFF' : 'var(--navy)',
+                  }}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Exact Pixel-Aligned Upper-Triangular Table + SVG Arrow Overlay */}
@@ -281,7 +328,10 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
                         );
                       }
 
-                      const cell = result.table[cellKey(row + 1, col)];
+                      const key = cellKey(row + 1, col);
+                      const cell = result.table[key];
+                      const stepIdx = cellToStepIndex?.get(key) ?? 0;
+                      const isVisible = showFullTable || stepIdx <= visibleUpToStep;
                       const symbols = cell?.symbols ?? [];
                       const isTopRight = row === 0 && col === n;
                       const isSelected =
@@ -297,7 +347,7 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
                       } else if (isHighlightedSource) {
                         cellBg = 'var(--info-surface)';
                         textColor = 'var(--navy)';
-                      } else if (isTopRight) {
+                      } else if (isTopRight && isVisible) {
                         cellBg = result.accepted
                           ? 'var(--success-surface)'
                           : 'var(--error-surface)';
@@ -308,31 +358,36 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
                         <td
                           key={`cell-${row}-${col}`}
                           className="p-0 border-2 border-[var(--surface)] text-center align-middle"
-                          style={{ backgroundColor: cellBg }}
+                          style={{ backgroundColor: isVisible ? cellBg : 'var(--surface)' }}
                         >
                           <button
                             type="button"
-                            onClick={() =>
-                              setSelectedCell((prev) =>
-                                prev?.row === row && prev?.col === col ? null : { row, col }
-                              )
-                            }
+                            onClick={() => {
+                              if (isControlled && onSelectCellStep && cellToStepIndex) {
+                                const targetStep = cellToStepIndex.get(key);
+                                if (targetStep !== undefined) onSelectCellStep(targetStep);
+                              } else {
+                                setInternalSelectedCell((prev) =>
+                                  prev?.row === row && prev?.col === col ? null : { row, col }
+                                );
+                              }
+                            }}
                             className="w-full h-full px-1 flex items-center justify-center cursor-pointer nb-focus"
                             style={{
                               outline: isSelected
                                 ? '2.5px solid var(--ink)'
-                                : isTopRight
+                                : isTopRight && isVisible
                                   ? `2px solid ${result.accepted ? 'var(--success)' : 'var(--danger)'}`
                                   : undefined,
                               outlineOffset: '-2px',
                             }}
-                            title={`Ô (${row}, ${col}) — T[${row + 1}, ${col}]: ${symbols.length > 0 ? symbols.join(', ') : '∅'}`}
+                            title={`Ô (${row}, ${col}) — T[${row + 1}, ${col}]: ${!isVisible ? 'chưa điền' : symbols.length > 0 ? symbols.join(', ') : '∅'}`}
                           >
                             <span
                               className="font-stamp text-xs sm:text-[13px] font-extrabold leading-tight break-words"
-                              style={{ color: textColor }}
+                              style={{ color: isVisible ? textColor : 'var(--text-quiet)' }}
                             >
-                              {symbols.length > 0 ? symbols.join(', ') : ''}
+                              {!isVisible ? '…' : symbols.length > 0 ? symbols.join(', ') : ''}
                             </span>
                           </button>
                         </td>
@@ -438,8 +493,8 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
         </div>
       </div>
 
-      {/* Selected Cell Derivation Strip */}
-      {selectedCell && (
+      {/* Selected Cell Derivation Strip (only in standalone exam-matrix mode) */}
+      {!isControlled && selectedCell && (
         <div className="p-3.5 rounded-xl border-2 bg-[var(--shell)] border-[var(--navy)] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
           <div className="font-stamp font-bold text-[var(--navy)] space-y-0.5">
             <div>
@@ -460,7 +515,7 @@ export function CykExamMatrix({ result }: CykExamMatrixProps) {
           </div>
           <button
             type="button"
-            onClick={() => setSelectedCell(null)}
+            onClick={() => setInternalSelectedCell(null)}
             className="inline-flex items-center gap-1 font-stamp text-xs font-bold underline text-[var(--navy)] cursor-pointer"
           >
             <Icon name="close" size={15} />
